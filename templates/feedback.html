@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Feedback · AI Interview Prep{% endblock %}
+{% block content %}
+<section class="fb-wrap">
+  <p class="q-count">Question {{ step }} of {{ total }} — your answer</p>
+  <h1 class="q-text fb-question">{{ question['text'] }}</h1>
+
+  <div class="fb-score-row">
+    <span class="fb-score-num {{ 'score-high' if score >= 8 else 'score-mid' if score >= 5 else 'score-low' }}">{{ score }}</span>
+    <span class="fb-score-out">/10</span>
+    <span class="fb-score-tag">
+      {% if score >= 8 %}Strong answer
+      {% elif score >= 5 %}Needs a bit more
+      {% else %}Needs work
+      {% endif %}
+    </span>
+  </div>
+
+  <div class="fb-block">
+    <h2>Your answer</h2>
+    <p class="qa-answer">{{ answer or "No answer submitted." }}</p>
+  </div>
+
+  <div class="fb-block">
+    <h2>Feedback</h2>
+    <ul class="feedback-list">
+      {% for f in feedback %}<li>{{ f }}</li>{% endfor %}
+    </ul>
+  </div>
+
+  {% if hits or missing %}
+  <div class="fb-block">
+    <h2>Keyword Analysis</h2>
+    {% if hits %}
+    <div class="keyword-group">
+      <h3 class="keyword-title keyword-matched">Matched ({{ hits|length }})</h3>
+      <div class="keyword-tags">
+        {% for kw in hits %}
+        <span class="keyword-tag keyword-matched-tag">{{ kw }}</span>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+    {% if missing %}
+    <div class="keyword-group">
+      <h3 class="keyword-title keyword-missing">Missing ({{ missing|length }})</h3>
+      <div class="keyword-tags">
+        {% for kw in missing %}
+        <span class="keyword-tag keyword-missing-tag">{{ kw }}</span>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if ai %}
+  <div class="ai-card">
+    <div class="ai-badge">✨ AI Interviewer feedback</div>
+    <p class="ai-verdict">{{ ai.verdict }}</p>
+    <div class="ai-cols">
+      {% if ai.strengths %}<div><h3>👍 What you did well</h3><ul>{% for x in ai.strengths %}<li>{{ x }}</li>{% endfor %}</ul></div>{% endif %}
+      {% if ai.improvements %}<div><h3>🎯 How to improve</h3><ul>{% for x in ai.improvements %}<li>{{ x }}</li>{% endfor %}</ul></div>{% endif %}
+    </div>
+    {% if ai.better_answer %}<details class="ai-better"><summary>See an AI-improved version of your answer</summary><p>{{ ai.better_answer }}</p></details>{% endif %}
+    {% if ai.follow_up %}<div class="ai-follow"><strong>Interviewer's follow-up:</strong> {{ ai.follow_up }}<br><small>Think about how you would answer this — real interviewers always dig deeper.</small></div>{% endif %}
+    <p class="ai-note">Score = 40% NLP (TF-IDF + keywords) + 60% AI evaluation.</p>
+  </div>
+  {% elif ai_enabled %}
+  <div class="ai-card"><p class="ai-verdict">⚠️ AI feedback is busy right now, so this score uses the NLP evaluation only. Try the next question — it usually comes back in a minute.</p></div>
+  {% endif %}
+
+  <details class="fb-reference">
+    <summary>Show a model answer</summary>
+    <p>{{ question['reference'] }}</p>
+  </details>
+
+  <a href="{{ next_url }}" class="btn-primary btn-block fb-continue">
+    {{ 'See final result →' if is_last else 'Continue to next question →' }}
+  </a>
+</section>
+{% endblock %}
